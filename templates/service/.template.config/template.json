@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Alexandro Bolfa",
+  "classifications": [ "Web", "API", "Platform", "Service" ],
+  "identity": "ServiceForge.Service.Template",
+  "name": "ServiceForge platform service",
+  "description": "A production-ready .NET 8 minimal-API service on the ServiceForge golden path: structured logging, liveness/readiness health checks, OpenTelemetry, and a multi-stage Dockerfile.",
+  "shortName": "sfservice",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "ServiceForge.Service",
+  "preferNameDirectory": true,
+  "symbols": {
+    "port": {
+      "type": "parameter",
+      "datatype": "integer",
+      "defaultValue": "8080",
+      "replaces": "8080",
+      "description": "The HTTP port the service listens on inside the container."
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            "bin/**",
+            "obj/**",
+            "**/*.user"
+          ]
+        }
+      ]
+    }
+  ]
+}
