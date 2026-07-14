@@ -19,6 +19,34 @@
       "defaultValue": "8080",
       "replaces": "8080",
       "description": "The HTTP port the service listens on inside the container."
+    },
+    "namespace": {
+      "type": "parameter",
+      "datatype": "string",
+      "defaultValue": "default",
+      "replaces": "PLATFORM_NAMESPACE",
+      "description": "The Kubernetes namespace the manifests target."
+    },
+    "appName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "kebabCase",
+      "replaces": "serviceforge-service",
+      "description": "Lower-case, DNS-safe form of the service name for Kubernetes resource names."
+    }
+  },
+  "forms": {
+    "kebabCase": {
+      "identifier": "chain",
+      "steps": [ "toLower", "nonAlnumToDash" ]
+    },
+    "toLower": {
+      "identifier": "lowerCase"
+    },
+    "nonAlnumToDash": {
+      "identifier": "replace",
+      "pattern": "[^a-z0-9]+",
+      "replacement": "-"
     }
   },
   "sources": [

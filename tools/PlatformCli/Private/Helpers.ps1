@@ -27,5 +27,5 @@ function Install-ServiceTemplate {
     if (-not (Test-Path $TemplatePath)) {
         throw "ServiceForge template not found at '$TemplatePath'."
     }
-    & dotnet new install $TemplatePath 2>&1 | Write-Verbose
+    & dotnet new install $TemplatePath --force 2>&1 | Write-Verbose
 }

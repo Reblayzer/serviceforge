@@ -8,6 +8,7 @@ TEMPLATE_DIR="${1:-templates/service}"
 WORK="$(mktemp -d)"
 NAME="Payments"
 PORT="9090"
+NAMESPACE="platform-apps"
 
 cleanup() {
   dotnet new uninstall "$(pwd)/$TEMPLATE_DIR" >/dev/null 2>&1 || true
@@ -16,10 +17,10 @@ cleanup() {
 trap cleanup EXIT
 
 echo "==> installing template from $TEMPLATE_DIR"
-dotnet new install "./$TEMPLATE_DIR" >/dev/null
+dotnet new install "./$TEMPLATE_DIR" --force >/dev/null
 
-echo "==> scaffolding $NAME on port $PORT"
-dotnet new sfservice -n "$NAME" -o "$WORK/$NAME" --port "$PORT" >/dev/null
+echo "==> scaffolding $NAME on port $PORT in namespace $NAMESPACE"
+dotnet new sfservice -n "$NAME" -o "$WORK/$NAME" --port "$PORT" --namespace "$NAMESPACE" >/dev/null
 
 echo "==> asserting parameter substitution"
 grep -q "const string ServiceName = \"$NAME\"" "$WORK/$NAME/Program.cs" \
@@ -28,6 +29,12 @@ grep -q "EXPOSE $PORT" "$WORK/$NAME/Dockerfile" \
   || { echo "FAIL: port not substituted"; exit 1; }
 test -f "$WORK/$NAME/$NAME.csproj" \
   || { echo "FAIL: project file not renamed"; exit 1; }
+grep -q "name: payments" "$WORK/$NAME/k8s/deployment.yaml" \
+  || { echo "FAIL: k8s app name not kebab-cased"; exit 1; }
+grep -q "namespace: $NAMESPACE" "$WORK/$NAME/k8s/deployment.yaml" \
+  || { echo "FAIL: k8s namespace not substituted"; exit 1; }
+grep -q "containerPort: $PORT" "$WORK/$NAME/k8s/deployment.yaml" \
+  || { echo "FAIL: k8s containerPort not substituted"; exit 1; }
 
 echo "==> building the generated service"
 dotnet build -c Release "$WORK/$NAME/$NAME.csproj" >/dev/null

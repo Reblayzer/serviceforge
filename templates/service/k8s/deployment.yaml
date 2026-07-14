@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serviceforge-service
+  namespace: PLATFORM_NAMESPACE
+  labels:
+    app: serviceforge-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: serviceforge-service
+  template:
+    metadata:
+      labels:
+        app: serviceforge-service
+    spec:
+      containers:
+        - name: serviceforge-service
+          image: serviceforge-service:latest
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
