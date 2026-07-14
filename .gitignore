@@ -1,0 +1,27 @@
+# Build output
+bin/
+obj/
+out/
+
+# .NET
+*.user
+project.lock.json
+.vs/
+.vscode/
+
+# Rider / JetBrains
+.idea/
+
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local build brief (not for the public repo)
+PROJECT_BRAINSTORM.md
